@@ -4,6 +4,13 @@
 
 WhatsNext turns installation guides into **resumable, version-controlled, step-by-step CLI procedures**.
 
+### One Command
+
+```bash
+wn
+
+(wn is simply a convenient alias for whatsnext.)
+
 Rather than constantly switching between a setup guide and a terminal or SSH session, WhatsNext displays exactly what comes next:
 
 - Variable prompts
@@ -12,7 +19,7 @@ Rather than constantly switching between a setup guide and a terminal or SSH ses
 - Verification steps
 - Helpful notes
 
-The procedure itself records your progress, making it easy to stop, commit your work to Git, and - when life happens and you're unavoidably interrupted - pick up, later, exactly where you left off.
+The procedure itself records your progress, making it easy to stop, commit your work to Git, and resume days, weeks, or even months later - exactly where you left off.
 
 ---
 
@@ -42,7 +49,7 @@ and WhatsNext displays the next step.
 When you're ready for the following step:
 
 ```bash
-wn (<-- alias)
+wn
 ```
 
 again.
@@ -62,13 +69,14 @@ No wondering where you left off.
 - Lightweight single-file Python implementation
 - Human-readable `.wn` procedure files
 - Progress stored directly inside the procedure
+- Procedure file doubles as both documentation and execution state
 - Git-friendly workflow
 - Variable prompting and substitution
 - Verification steps
 - Resumable procedures
 - Built-in validation
 - Helpful navigation commands
-- Designed for homelabbers—but useful anywhere repeatable procedures are needed
+- Designed for homelabbers — but useful anywhere repeatable procedures are needed
 
 ---
 
@@ -119,4 +127,4 @@ MIT
 
 ## Author
 
-(c) 2026 by Don Ferris.
+Copyright © 2026 Don Ferris
