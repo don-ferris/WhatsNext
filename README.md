@@ -4,13 +4,6 @@
 
 WhatsNext turns installation guides into **resumable, version-controlled, step-by-step CLI procedures**.
 
-### One Command
-
-```bash
-wn
-
-(wn is simply a convenient alias for whatsnext.)
-
 Rather than constantly switching between a setup guide and a terminal or SSH session, WhatsNext displays exactly what comes next:
 
 - Variable prompts
@@ -20,6 +13,13 @@ Rather than constantly switching between a setup guide and a terminal or SSH ses
 - Helpful notes
 
 The procedure itself records your progress, making it easy to stop, commit your work to Git, and resume days, weeks, or even months later - exactly where you left off.
+
+### One Command
+
+```bash
+wn
+```
+(wn is simply a convenient alias for whatsnext.)
 
 ---
 
