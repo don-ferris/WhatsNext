@@ -8,8 +8,6 @@ Architectural decisions are grouped by topic to make the document easier to navi
 
 **Status:** Accepted
 
-**Date:** 2026-08-06
-
 ### Decision
 
 WhatsNext shall be a lightweight procedural workflow engine designed to guide a human through a proven sequence of **command-line** steps. Its primary purpose is to eliminate the constant context switching between a terminal/SSH session and procedure documentation while leaving execution of commands under the user's control.
@@ -43,11 +41,56 @@ These approaches were rejected because they increase complexity and move the pro
 ---
 
 
-## ADR-101: Language Simplicity
+## ADR-102: Language Design Principles
 
 **Status:** Accepted
 
-**Date:** 2026-08-06
+### Decision
+
+The `.wn` language shall be designed according to the following principles:
+
+1. **Simple** – The language shall contain the fewest constructs necessary to express procedural workflows.
+
+2. **Explicit** – Language constructs shall be explicit rather than inferred. The engine shall never guess the author's intent.
+
+3. **Deterministic** – A valid `.wn` procedure shall always be parsed and interpreted the same way.
+
+4. **Human-readable** – Procedures shall be easy to read and understand without requiring knowledge of the engine's implementation.
+
+5. **Git-friendly** – The language shall naturally support version control by producing meaningful, human-readable changes.
+
+6. **Self-documenting** – A `.wn` procedure should serve as both its own documentation and its record of execution, minimizing the need for duplicate artifacts.
+
+### Rationale
+
+These principles establish the foundation upon which the `.wn` language is designed.
+
+Every proposed language feature shall be evaluated against these principles before being accepted into the language. Features that increase complexity without providing significant value should be simplified, deferred to the roadmap, or rejected.
+
+The goal is not to create the most expressive language possible, but rather the simplest language capable of expressing reliable, repeatable command-line procedures.
+
+### Consequences
+
+- New language constructs shall be introduced only when existing constructs cannot reasonably express the desired behavior.
+- The parser shall favor explicit syntax over inferred meaning.
+- The engine shall behave predictably and consistently.
+- Procedures shall remain readable by humans first and machines second.
+- Version control shall be considered when designing every language construct.
+- Simplicity shall take precedence over convenience whenever practical.
+
+### Alternatives Considered
+
+Creating a richer language with numerous specialized directives and syntactic shortcuts.
+
+This approach was rejected because it increases complexity for both procedure authors and the engine while providing comparatively little benefit.
+
+
+---
+
+
+## ADR-101: Language Simplicity
+
+**Status:** Accepted
 
 ### Decision
 
