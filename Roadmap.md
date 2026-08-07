@@ -12,5 +12,4 @@ These ideas were considered during the design of v1.0 but intentionally deferred
 - Private annotations
 - Automatic command execution
 - PDF export
-- Search
 - ...
