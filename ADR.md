@@ -43,6 +43,53 @@ These approaches were rejected because they increase complexity and move the pro
 ---
 
 
+## ADR-101: Language Simplicity
+
+**Status:** Accepted
+
+**Date:** 2026-08-06
+
+### Decision
+
+The `.wn` language shall remain intentionally small and simple.
+
+Whenever practical, existing language constructs shall be reused rather than introducing new syntax. New constructs shall be added only when they provide clear, significant value that cannot reasonably be achieved using existing grammar.
+
+The engine shall favor explicit syntax over implicit behavior and shall avoid heuristic or "fuzzy" interpretation of procedure files.
+
+### Rationale
+
+A small, explicit language is easier to:
+
+- Learn
+- Read
+- Write
+- Parse
+- Validate
+- Document
+- Maintain
+- Extend
+
+Every new language construct increases the complexity of the parser, validator, documentation, examples, and authoring experience. Limiting the number of constructs helps preserve the lightweight nature of WhatsNext.
+
+### Consequences
+
+- Existing constructs shall be preferred over new ones.
+- The parser shall be deterministic rather than heuristic.
+- Unknown directives and malformed syntax shall produce validation errors.
+- Language features shall be evaluated on the basis of simplicity as well as functionality.
+- Convenience shall not outweigh clarity.
+
+### Alternatives Considered
+
+Creating a more expressive language with numerous specialized directives and syntactic shortcuts.
+
+This approach was rejected because it increases language complexity without proportionally improving the procedure authoring experience.
+
+
+---
+
+
 ## ADR-150: Automatic Validation
 
 **Status:** Accepted
