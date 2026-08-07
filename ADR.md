@@ -38,3 +38,30 @@ WhatsNext is intentionally **not** an automation framework. It assists the user 
 - External state files for tracking progress.
 
 These approaches were rejected because they increase complexity and move the project away from its primary goal: reducing context switching while keeping the user in control.
+
+
+---
+
+
+## ADR-150: Automatic Validation
+
+**Status:** Accepted
+
+**Date:** 2026-08-06
+
+### Decision
+
+The WhatsNext engine shall automatically validate a procedure before executing any command that reads or processes a `.wn` file.
+
+Validation is stateless and shall not modify the procedure.
+
+### Rationale
+
+Automatic validation guarantees that malformed procedures are detected before execution. Since parsing a `.wn` file is inexpensive, validating on every invocation eliminates the need to track validation state or rely on users to remember to validate after editing.
+
+### Consequences
+
+- No validation markers are stored in the procedure.
+- No validation timestamps are required.
+- Users cannot accidentally execute an invalid procedure.
+- The `wn validate` command remains available for procedure authors and automated verification.
