@@ -4,6 +4,42 @@ This document records the significant architectural decisions made during the de
 The purpose of this document is to capture not only **what** decisions were made, but also **why** they were made. Unless a significant implementation issue or unforeseen technical constraint is discovered, decisions recorded here are considered **locked** and should not be revisited during implementation.
 Architectural decisions are grouped by topic to make the document easier to navigate as the project evolves.
 
+---
+
+## ADR Ranges
+
+100–109
+Project Philosophy
+
+110–119
+File Format & Grammar
+
+120–129
+Variables
+
+130–139
+Procedure Structure
+
+140–149
+Parser
+
+150–159
+Engine Behavior
+
+160–169
+Navigation
+
+170–179
+Validation
+
+180–189
+User Interface
+
+190–199
+Debugging / Diagnostics
+
+---
+
 ## ADR-100: Project Philosophy
 
 **Status:** Accepted
