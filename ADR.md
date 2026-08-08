@@ -169,6 +169,47 @@ This approach was rejected because it increases complexity for both procedure au
 ---
 
 
+## ADR-103: Canonical Language Specimen
+
+**Status:** Accepted
+
+### Decision
+
+The repository shall contain a single canonical `.wn` procedure named `examples/LanguageSpecimen.wn`.
+
+This specimen shall demonstrate every language construct supported by the current version of the `.wn` language.
+
+Whenever a language-related ADR is accepted or amended, `LanguageSpecimen.wn` shall be reviewed and updated as necessary to remain consistent with the language specification.
+
+### Rationale
+
+The language specification defines the grammar.
+
+The language specimen demonstrates the grammar.
+
+Maintaining a single canonical specimen provides:
+
+- A reference implementation for procedure authors.
+- A regression test for parser development.
+- A practical example of recommended style.
+- A convenient way to verify that new language features integrate cleanly with existing ones.
+
+### Consequences
+
+- There is exactly one canonical language specimen.
+- The specimen evolves alongside the language.
+- Documentation and examples should reference the specimen rather than duplicating it.
+
+### Alternatives Considered
+
+Maintaining multiple independent example procedures.
+
+This approach was rejected because examples tend to diverge over time, making it difficult to determine which reflects the current language specification.
+
+
+---
+
+
 ## ADR-150: Automatic Validation
 
 **Status:** Accepted
