@@ -260,6 +260,140 @@ See `examples/LanguageSpecimen.wn` for the canonical example of a `.wn` procedur
 ---
 
 
+## ADR-111: Procedure Metadata
+
+**Status:** Accepted
+
+### Decision
+
+Every `.wn` procedure shall begin with the following required metadata fields, in the specified order:
+
+```text
+Title: <procedure title>
+Version: <procedure version>
+Author: <procedure author>
+Contact: <author contact method(s)>
+```
+
+An optional `Repo:` field may follow the required metadata:
+
+```text
+Repo: <repository URL>
+```
+
+The metadata fields shall appear before the Variables section and before the Procedure Body.
+
+`Title:` identifies the procedure.
+
+`Version:` identifies the version of the procedure itself. It does not identify the version of WhatsNext.
+
+`Author:` identifies the person or organization responsible for creating or maintaining the procedure.
+
+`Contact:` identifies one or more methods by which a user can contact the author.
+
+`Repo:` identifies the canonical repository or source location for the procedure, if one exists.
+
+The values assigned to `Title:`, `Version:`, `Author:`, and `Contact:` shall be treated as strings. WhatsNext shall not assign semantic meaning to procedure version values or attempt to interpret individual contact methods.
+
+Multiple contact methods may be provided in the `Contact:` value. The pipe character (`|`) may be used to separate multiple methods.
+
+For example:
+
+```text
+Contact: don@example.com | @donferris (Instagram) | https://example.com/contact
+```
+
+A repository may serve as the author's contact method when the repository provides a means for users to contact the author, such as an enabled issue tracker.
+
+If the repository is being provided as the contact method, the required `Contact:` field shall explicitly indicate that the repository should be used for contact. Examples include:
+
+```text
+Contact: Use repo
+Contact: See Repo
+Contact: Open an issue in the repo
+```
+
+The validator shall consider the contact requirement satisfied when the `Contact:` value contains the word `repo`, without regard to capitalization, provided that a `Repo:` field containing a syntactically valid URL is also present.
+
+`Repo:` shall accept valid URLs regardless of the hosting service or domain. WhatsNext shall not restrict repository URLs to GitHub or any other specific service.
+
+WhatsNext shall validate the syntax of a `Repo:` URL but shall not be responsible for determining whether the URL is reachable, whether the repository exists, or whether its issue/contact mechanism is actually enabled.
+
+Only metadata fields explicitly defined by the `.wn` language shall be permitted. An unrecognized metadata field shall cause procedure validation to fail.
+
+A procedure description shall not have a dedicated metadata field. Descriptive, explanatory, or introductory text shall use the language's existing content-block mechanism rather than introducing a separate `Description:` field.
+
+### Rationale
+
+Explicit metadata makes a procedure immediately identifiable without requiring the engine or a human reader to infer information from the filename or procedure contents.
+
+Requiring `Title:`, `Version:`, `Author:`, and `Contact:` ensures that every procedure carries basic identity, provenance, and contact information.
+
+Allowing an optional `Repo:` field provides a durable reference to the canonical source of a procedure. A repository can also serve as a contact mechanism when its author has enabled an appropriate communication channel, such as Issues.
+
+Contact information is intentionally treated as opaque text. WhatsNext should not need to understand every possible communication platform or attempt to maintain platform-specific validation rules.
+
+Procedure version values are likewise treated as opaque strings. WhatsNext has no need to impose a particular versioning scheme or perform semantic version comparisons.
+
+A dedicated `Description:` field was rejected because descriptive text can be represented using the existing content-block mechanism. Adding another metadata construct would increase language complexity without providing significant additional capability.
+
+### Consequences
+
+- Every valid `.wn` procedure has explicit title, version, author, and contact metadata.
+- Metadata has a fixed and predictable order.
+- `Repo:` is optional.
+- Authors may provide multiple contact methods.
+- Contact methods may use any service or format appropriate to the author.
+- A repository may serve as the contact method when `Contact:` explicitly directs the user to it.
+- A repository used as a contact method must be identified by a valid URL in `Repo:`.
+- Repository URLs are not restricted to GitHub.
+- WhatsNext validates URL syntax but does not verify repository existence, accessibility, or contact functionality.
+- Procedure versions are independent of WhatsNext versions.
+- WhatsNext does not perform semantic version comparisons.
+- Arbitrary metadata fields are not permitted.
+- Introductory or descriptive text does not require a dedicated metadata field.
+- An unknown metadata field is a validation error.
+
+### Alternatives Considered
+
+#### Requiring an email address
+
+Rejected because it unnecessarily limits authors to one communication method and excludes authors who prefer social networks, messaging platforms, websites, or repository-based communication.
+
+#### Allowing `Repo:` to satisfy the contact requirement automatically
+
+Rejected because a repository is not necessarily a means of contacting its author. The author must explicitly indicate through `Contact:` that the repository should be used for contact.
+
+#### Restricting repository URLs to GitHub
+
+Rejected because WhatsNext should not make assumptions about where procedures are hosted. Any valid repository URL is acceptable.
+
+#### Validating that a repository actually provides a contact mechanism
+
+Rejected because this would require service-specific network access and logic, adding complexity that provides little value. The procedure author is responsible for ensuring that the stated contact method works.
+
+#### Requiring Semantic Versioning
+
+Rejected because WhatsNext has no need to interpret or compare procedure versions. Imposing a specific versioning scheme would add complexity without providing a meaningful benefit to the engine.
+
+#### Allowing arbitrary metadata fields
+
+Rejected because it would make the grammar less predictable and would require the engine to either support unknown metadata or ignore it.
+
+#### Adding a dedicated `Description:` metadata field
+
+Rejected because descriptive text can be represented using the existing content-block mechanism without introducing another language construct.
+
+### Reference
+
+See `examples/LanguageSpecimen.wn` for the canonical example of procedure metadata.
+
+`LanguageSpecimen.wn` shall remain consistent with this ADR and other accepted language-related ADRs.
+
+
+---
+
+
 ## ADR-150: Automatic Validation
 
 **Status:** Accepted
