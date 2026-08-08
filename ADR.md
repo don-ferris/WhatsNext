@@ -210,6 +210,56 @@ This approach was rejected because examples tend to diverge over time, making it
 ---
 
 
+## ADR-110: File Organization
+
+**Status:** Accepted
+
+### Decision
+
+A `.wn` file shall be organized into the following sections, in order:
+
+1. Metadata
+2. Variables (optional)
+3. Procedure Body
+4. Completion Marker
+5. Optional Congratulations Section
+
+Each section has a distinct purpose and shall appear only in the location defined by the language grammar.
+
+### Rationale
+
+A consistent file organization makes procedures easier to read, write, validate, and parse.
+
+By defining a single canonical layout, both procedure authors and the WhatsNext engine always know where information belongs. This minimizes ambiguity and simplifies validation.
+
+The engine shall validate the organization of a procedure before allowing it to be processed.
+
+### Consequences
+
+- Every `.wn` procedure has a predictable layout.
+- Metadata always appears first.
+- Variable definitions always appear immediately after the metadata section.
+- The procedure body contains the workflow presented to the user.
+- The Completion Marker is always the final procedure step.
+- If present, the Congratulations Section always follows the Completion Marker.
+- Files that violate this organization shall fail validation.
+
+### Alternatives Considered
+
+Allowing sections to appear in arbitrary order.
+
+This approach was rejected because it complicates parsing, increases the likelihood of authoring mistakes, and reduces readability.
+
+### Reference
+
+See `examples/LanguageSpecimen.wn` for the canonical example of a `.wn` procedure demonstrating the language defined by these ADRs.
+
+`LanguageSpecimen.wn` evolves alongside the language specification and shall be kept consistent with all accepted language-related ADRs.
+
+
+---
+
+
 ## ADR-150: Automatic Validation
 
 **Status:** Accepted
