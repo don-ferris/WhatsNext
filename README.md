@@ -21,6 +21,18 @@ wn
 ```
 (wn is simply a convenient alias for whatsnext.)
 
+That’s it.
+
+WhatsNext figures out where you are in the current procedure, marks the previous step complete, and displays the next one.
+
+No scrolling.
+
+No searching.
+
+Just…
+
+“What’s next?”
+
 ---
 
 ## Why WhatsNext?
@@ -41,12 +53,10 @@ WhatsNext removes that friction.
 Instead of reading a document from top to bottom, you simply execute:
 
 ```bash
-whatsnext
+wn 
 ```
 
-and WhatsNext displays the next step.
-
-When you're ready for the following step:
+and WhatsNext displays the next step - ready for you to copy, paste, run, and when you're ready for the following step:
 
 ```bash
 wn
