@@ -528,6 +528,43 @@ Derived variables do not require independent persistence semantics; they can be 
 
 ---
 
+## 6.8 Generated prompt values
+
+While responding to a WhatsNext variable prompt, the user may invoke
+certain built-in value generators without leaving the WhatsNext session.
+
+### `genpass [length]`
+
+Generate a random password. If `length` is omitted, the default length
+is 16 characters.
+
+Generated passwords contain at least one:
+
+- uppercase letter
+- lowercase letter
+- digit
+- special character
+
+### `genport`
+
+Generate a random four-digit port number not currently detected as
+locally in use.
+
+The availability check considers both TCP and UDP ports.
+
+### Generated-value acceptance
+
+Generated values are presented to the user for acceptance or replacement.
+Only an accepted generated value becomes the variable's assigned value.
+
+WhatsNext may track accepted generated values for presentation at procedure
+completion.
+
+Sensitive generated values must not be redisplayed or persisted without
+explicit user consent.
+
+---
+
 # 7. Milestones
 
 A milestone is declared using:
