@@ -237,15 +237,21 @@ The canonical persisted form is:
 
 ## 4.3 `wn note`
 
-When the user runs:
+The user can add an annotation in either of two ways:
 
 ```text
+wn note [annotation text]
+```
+Or:
+```rexr
 wn note
 ```
 
-WhatsNext prompts for annotation text.
+If annotation text follows wn note, WhatsNext uses that text as the annotation.
 
-The first Enter terminates the annotation.
+If the user runs wn note with no annotation text, WhatsNext prompts the user to enter the annotation text. The first Enter terminates the annotation.
+
+In either case, the resulting annotation is written to the .wn file using the self-describing #~ annotation format, associated with the current step.
 
 WhatsNext then writes a single-line annotation to the `.wn` file and displays a confirmation similar to:
 
