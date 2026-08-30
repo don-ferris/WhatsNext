@@ -26,7 +26,7 @@ A `.wn` file is ordinary UTF-8 text and must remain useful when opened with conv
 - VS Code
 - other plain-text editors
 
-WhatsNext does **not** execute procedure commands. It presents instructions to the user, who executes commands independently.
+The whole point of WhatsNext is to allow users to execute a sequence of command line commands without needing to toggle back and forth between a terminal/SSH window and a second window where the complete procedure is displayed. WhatsNext does **not** execute procedure commands. It presents instructions to the user, who executes commands independently. 
 
 WhatsNext is therefore a **runbook interpreter**, not an installer or command-execution engine.
 
