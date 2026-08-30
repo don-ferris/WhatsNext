@@ -436,7 +436,7 @@ It is calculated/assigned from its expression.
 
 Derived variables are evaluated after all user variables have been collected.
 
-User variable declarations must therefore occur before derived-variable declarations.
+User variable declarations that occur after derived-variable declarations are therefore errors.
 
 ---
 
