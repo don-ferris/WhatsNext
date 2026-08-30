@@ -773,7 +773,7 @@ WhatsNext does not attempt to interpret these verbs as executable commands.
 
 # 9. Step Identifiers
 
-A step identifier consists of one or more positive integers separated by periods.
+A step identifier consists of one or more non-negative integers separated by single periods, with no trailing period. The step identifier must end with a number.
 
 Examples:
 
@@ -797,10 +797,10 @@ Therefore:
 
 ```text
 0.1
-1.0
+1.
 1..2
 .1
-1.
+3.2.
 ```
 
 are invalid step identifiers.
