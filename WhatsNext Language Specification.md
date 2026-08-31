@@ -26,19 +26,17 @@ A `.wn` file is ordinary UTF-8 text and must remain useful when opened with conv
 - VS Code
 - other plain-text editors
 
-The whole point of WhatsNext is to allow users to execute a sequence of command-line commands without needing to toggle back and forth between a terminal/SSH window and a second window where the complete procedure is displayed.
+The whole point of WhatsNext is to allow users to execute a sequence of command line commands without needing to toggle back and forth between a terminal/SSH window and a second window where the complete procedure is displayed.
 
-WhatsNext does **not** execute ordinary procedure commands. It presents instructions to the user, who executes commands independently.
+WhatsNext does **not** execute procedure commands. It presents instructions to the user, who executes commands independently.
 
 WhatsNext is therefore a **runbook interpreter**, not an installer or command-execution engine.
 
 ---
 
+# 2. Lexical Rules and Reserved Namespaces
 
-
-# 3. Lexical Rules and Reserved Namespaces
-
-## 3.1 Reserved first characters
+## 2.1 Reserved first characters
 
 The following characters are reserved when they appear as the **first character of a logical line**:
 
@@ -60,7 +58,7 @@ Blank lines are ordinary displayed text.
 
 ---
 
-## 3.2 Reserved namespace principle
+## 2.2 Reserved namespace principle
 
 Reserved namespaces are interpreted according to their prescribed syntax.
 
@@ -82,11 +80,9 @@ Likewise:
 
 belongs to the `[` namespace and cannot silently become ordinary prose.
 
-The same principle applies to all reserved namespace characters.
-
 ---
 
-## 3.3 Current reserved namespaces
+## 2.3 Current reserved namespaces
 
 | Prefix | Meaning |
 |---|---|
@@ -101,20 +97,19 @@ The same principle applies to all reserved namespace characters.
 | `[]` | Pending action |
 | `[x]` | Completed/acknowledged action |
 | `^^` | Multiple-choice prompt |
-| `^` | Choice or yes/no choice |
-| `>>` | Unconditional jump |
+| `^` | Choice |
 | `{{` | Procedure header |
 | `!!` | Important user-facing text |
-| `<<if ...>>` | Conditional branch |
-| `<<...>>` | Runtime metadata/state |
+| `<<` | Conditional branching or runtime metadata/state |
+| `>>` | Unconditional goto/branch |
 
 The complete semantics of each construct are defined in later sections.
 
 ---
 
-# 4. Comments and User Annotations
+# 3. Comments and User Annotations
 
-## 4.1 Author comments
+## 3.1 Author comments
 
 Author comments begin with:
 
@@ -136,7 +131,7 @@ Therefore, comments may also provide useful context to users who inspect the und
 
 ---
 
-## 4.2 User annotations
+## 3.2 User annotations
 
 User annotations begin with:
 
@@ -168,7 +163,7 @@ The canonical persisted form is:
 
 ---
 
-## 4.3 `wn note`
+## 3.3 `wn note`
 
 The user can add an annotation in either of two ways:
 
@@ -186,20 +181,19 @@ If annotation text follows `wn note`, WhatsNext uses that text as the annotation
 
 If the user runs `wn note` with no annotation text, WhatsNext prompts the user to enter the annotation text. The first Enter terminates the annotation.
 
-In either case, the resulting annotation is written to the `.wn` file using the self-describing `#~` annotation format and is associated with the current step.
+In either case, the resulting annotation is written to the `.wn` file using the self-describing `#~` annotation format, associated with the current step.
 
 WhatsNext then writes the annotation to the `.wn` file and displays a confirmation similar to:
 
 ```text
-Annotation added for step 2.1.4:
-Docker reported that port 8080 was already in use. I changed the mapping to 8081.
+Annotation added for step 2.1.4: Docker reported that port 8080 was already in use. I changed the mapping to 8081.
 ```
 
 The user is not required to learn a special multiline note syntax.
 
 ---
 
-## 4.4 Automatic annotation display
+## 3.4 Automatic annotation display
 
 Whenever WhatsNext presents an action at the current cursor position, it checks for user annotations associated with that step.
 
@@ -220,11 +214,11 @@ This applies regardless of how the cursor arrived at the step, including normal 
 
 ---
 
-# 5. Procedure Header and Important Text
+# 4. Procedure Header and Important Text
 
-## 5.1 Procedure header
+## 4.1 Procedure header
 
-The `{{...}}` namespace defines procedure header text.
+The `{{` namespace defines procedure header text.
 
 A header is intended to communicate important information before the user begins a procedure.
 
@@ -254,7 +248,7 @@ The header syntax permits flexible multiline formatting.
 
 ---
 
-## 5.2 Important user-facing text
+## 4.2 Important user-facing text
 
 Important text begins with:
 
@@ -290,11 +284,11 @@ The important-text block ends when the sequence of `!!` lines ends.
 
 ---
 
-# 6. Variables and Substitution
+# 5. Variables and Substitution
 
 WhatsNext provides three variable declaration forms and two variable reference forms.
 
-## 6.1 Ordinary user variables
+## 5.1 Ordinary user variables
 
 An ordinary user variable is declared with:
 
@@ -322,7 +316,7 @@ When the variable is collected, its value is persisted within the `.wn` file for
 
 ---
 
-## 6.2 Sensitive user variables
+## 5.2 Sensitive user variables
 
 A sensitive user variable is declared with:
 
@@ -338,17 +332,15 @@ Example:
 
 A sensitive variable has the same basic prompting semantics as an ordinary variable, but its value is explicitly designated **sensitive**.
 
-The sensitive designation is a semantic promise, not merely a visual convention.
-
 WhatsNext must treat sensitive values differently from ordinary values wherever runtime behavior requires differentiated handling.
 
-In particular, sensitive values must not be casually exposed through user-facing status, diagnostics, generated-value summaries, or other informational output.
+In particular, sensitive values must not be casually exposed through user-facing status, diagnostics, or other informational output.
 
-The exact persistence and runtime protections for sensitive values are part of the runtime specification.
+The exact runtime protections for sensitive values are part of the runtime specification.
 
 ---
 
-## 6.3 Derived/assigned variables
+## 5.3 Derived/assigned variables
 
 A derived variable is declared with:
 
@@ -369,15 +361,15 @@ Example:
 
 A derived variable does not prompt the user.
 
-It is calculated or assigned from its expression.
+It is calculated/assigned from its expression.
 
 Derived variables are evaluated after all user variables have been collected.
 
-User-variable declarations that occur after derived-variable declarations are therefore errors.
+User variable declarations that occur after derived-variable declarations are therefore errors.
 
 ---
 
-## 6.4 Variable references
+## 5.4 Variable references
 
 Ordinary variables are referenced using:
 
@@ -410,11 +402,9 @@ The distinction between `@%` and `$$` is intentional:
 - `@%` identifies a derived/assigned variable declaration.
 - `$$` identifies a reference to its resulting value.
 
-A derived variable is simply a variable whose value includes or is derived from references to other variables. No additional special category of expression language is implied.
-
 ---
 
-## 6.5 Variable naming
+## 5.5 Variable naming
 
 Variable names must be unambiguous and must conform to the WhatsNext variable-name grammar.
 
@@ -424,7 +414,7 @@ The exact character-level variable-name grammar will be specified as part of the
 
 ---
 
-## 6.6 Variable dependencies
+## 5.6 Variable dependencies
 
 Derived variables may reference variables defined elsewhere in the procedure.
 
@@ -455,7 +445,7 @@ must produce a validation error.
 
 ---
 
-## 6.7 Variable persistence
+## 5.7 Variable persistence
 
 User-provided variable values are persisted within the `.wn` file.
 
@@ -467,15 +457,13 @@ Derived variables do not require independent persistence semantics; they can be 
 
 ---
 
-## 6.8 Generated prompt values
+## 5.8 Generated prompt values
 
 While responding to a WhatsNext variable prompt, the user may invoke certain built-in value generators without leaving the WhatsNext session.
 
 ### `genpass [length]`
 
-Generate a random password.
-
-If `length` is omitted, the default length is 16 characters.
+Generate a random password. If `length` is omitted, the default length is 16 characters.
 
 Generated passwords contain at least one:
 
@@ -484,19 +472,11 @@ Generated passwords contain at least one:
 - digit
 - special character
 
-The generated password is displayed to the user.
-
-The user may press Enter to accept it or clear it and invoke `genpass` again to generate a different value.
-
 ### `genport`
 
 Generate a random four-digit port number not currently detected as locally in use.
 
 The availability check considers both TCP and UDP ports.
-
-The generated port is displayed to the user.
-
-The user may press Enter to accept it or clear it and invoke `genport` again to generate a different value.
 
 ### Generated-value acceptance
 
@@ -506,15 +486,11 @@ Only an accepted generated value becomes the variable's assigned value.
 
 WhatsNext may track accepted generated values for presentation at procedure completion.
 
-Ordinary generated values, such as accepted port numbers, may be persisted as ordinary variable values.
-
 Sensitive generated values must not be redisplayed or persisted without explicit user consent.
-
-At procedure completion, WhatsNext should ask whether sensitive generated values should be stored before offering to display them for documentation purposes.
 
 ---
 
-# 7. Milestones
+# 6. Milestones
 
 A milestone is declared using:
 
@@ -543,13 +519,11 @@ CONFIGURATION
 
 Authors should generally use descriptive milestone names.
 
-Milestone 1 may be reserved for WhatsNext's dependency-checking process where required by the Dependencies Engine specification.
-
 ---
 
-# 8. Actions and Procedure Flow
+# 7. Actions and Procedure Flow
 
-## 8.1 Pending actions
+## 7.1 Pending actions
 
 A pending action begins with:
 
@@ -577,7 +551,7 @@ The user sees:
 
 ---
 
-## 8.2 Completed/acknowledged actions
+## 7.2 Completed/acknowledged actions
 
 A completed action begins with:
 
@@ -595,13 +569,13 @@ Example:
 
 It does **not** mean that WhatsNext knows the command succeeded.
 
-WhatsNext does not execute ordinary procedure commands and therefore cannot independently verify their success.
+WhatsNext does not execute procedure commands and therefore cannot independently verify their success.
 
 The user is responsible for carrying out the action and deciding whether it is appropriate to advance.
 
 ---
 
-## 8.3 The implicit cursor
+## 7.3 The implicit cursor
 
 WhatsNext does not require an explicit cursor marker.
 
@@ -629,7 +603,7 @@ This keeps procedure state entirely visible in the ordinary text file.
 
 ---
 
-## 8.4 `wn`
+## 7.4 `wn`
 
 With no additional arguments:
 
@@ -639,7 +613,7 @@ wn
 
 means:
 
-> **Acknowledge the current action and advance the procedure according to the next applicable procedure-flow construct.**
+> **Acknowledge the current action and advance the procedure to the next applicable action.**
 
 For a linear procedure:
 
@@ -657,11 +631,11 @@ running `wn` results in:
 
 with the next incomplete action becoming the new cursor.
 
-The next applicable action is normally the next pending action, unless procedure branching or jumping determines another destination.
+The next applicable action is normally the next pending action, unless procedure branching determines another destination.
 
 ---
 
-## 8.5 Action-associated prose
+## 7.5 Action-associated prose
 
 All ordinary text following an action belongs to that action until the next action is encountered.
 
@@ -690,13 +664,15 @@ The `[]` / `[x]` prefix is machine syntax; the step identifier and action/prose 
 
 ---
 
-## 8.6 `Run:` and ordinary procedure commands
+## 7.6 `Run:` actions
 
-Procedure commands that are intended to be analyzed by the Dependencies Engine must be introduced with:
+The word:
 
 ```text
 Run:
 ```
+
+is a required action prefix for procedure steps that instruct the user to execute a host-side shell command.
 
 Example:
 
@@ -704,28 +680,41 @@ Example:
 [] 4.3 Run: docker compose up -d
 ```
 
-`Run:` is not itself a command.
+The `Run:` prefix allows WhatsNext and the Dependencies Engine to reliably identify commands used by the procedure.
 
-It identifies the following text as a command the user is expected to execute independently.
+For dependency analysis, the command begins after `Run:`.
 
-WhatsNext does not execute the command as part of ordinary procedure progression.
+The following are therefore distinct:
 
-The Dependencies Engine may parse commands introduced by `Run:` for host-side command dependencies according to the Dependencies Engine specification.
+```text
+[] 4.3 Run: docker compose up -d
+```
 
-Other human-readable action text remains ordinary prose.
-
-For example:
+and:
 
 ```text
 [] 4.4 Open: https://example.com
-[] 4.5 Visit: http://localhost:8080
-[] 4.6 Enter: administrator
-[] 4.7 Verify that the service is responding
 ```
+
+Only the first is a `Run:` action and therefore a candidate for host-side dependency analysis.
+
+`Run:` does not cause WhatsNext to execute the command. The user still executes it independently.
+
+Other action wording, such as:
+
+```text
+Open:
+Visit:
+Enter:
+Verify:
+Check:
+```
+
+remains ordinary human-readable procedure text and has no command-execution semantics.
 
 ---
 
-# 9. Step Identifiers
+# 8. Step Identifiers
 
 A step identifier consists of one or more non-negative integers separated by single periods, with no trailing period.
 
@@ -734,6 +723,7 @@ The step identifier must end with a number.
 Examples:
 
 ```text
+0
 1
 2
 2.1
@@ -778,11 +768,11 @@ The exact rules for sequence validation belong to the validation specification.
 
 ---
 
-# 10. Multiple-Choice Branching
+# 9. Multiple-Choice Branching
 
 WhatsNext supports branching through multiple-choice prompts.
 
-## 10.1 Choice prompt
+## 9.1 Choice prompt
 
 A multiple-choice prompt begins with:
 
@@ -800,7 +790,7 @@ The prompt is followed by one or more choice lines.
 
 ---
 
-## 10.2 Choice syntax
+## 9.2 Choice syntax
 
 A choice is written:
 
@@ -842,7 +832,7 @@ Which installation method are you using?
 
 ---
 
-## 10.3 Alphabetic selectors
+## 9.3 Alphabetic selectors
 
 Alphabetic selectors are permitted.
 
@@ -882,11 +872,11 @@ a) Docker
 b) Podman
 ```
 
-while accepting either uppercase or lowercase user input.
+while accepting `A` or `a` as the selector.
 
 ---
 
-## 10.4 Duplicate selectors
+## 9.4 Duplicate selectors
 
 Selectors must be unique within a choice group.
 
@@ -901,9 +891,11 @@ This is invalid:
 
 because the selector `A` is duplicated.
 
-Alphabetic selector uniqueness is case-insensitive.
+Duplicate selectors are a validation error.
 
-For example:
+Alphabetic duplicate detection is case-insensitive.
+
+Therefore:
 
 ```text
 ^A|Linux|3.1
@@ -912,13 +904,11 @@ For example:
 
 is also invalid.
 
-Duplicate selectors are a validation error.
-
 ---
 
-## 10.5 Choice destinations
+## 9.5 Choice destinations
 
-The destination field identifies the action step to which WhatsNext should jump if the choice is selected.
+The destination field identifies the step to which WhatsNext should jump if the choice is selected.
 
 Example:
 
@@ -938,43 +928,13 @@ It is not required to be:
 
 Backward jumps are therefore syntactically permitted.
 
-Whether a particular backward jump should produce a validation warning is a separate semantic or quality decision.
+Whether a particular backward jump should produce a validation warning is a separate semantic/quality decision.
 
 ---
 
-## 10.6 Branching and skipped actions
+## 9.6 Yes/no prompts
 
-When a choice causes WhatsNext to jump to a later action, any intervening incomplete actions that are skipped by the branch are automatically marked completed.
-
-For example:
-
-```text
-[] 3.1 ...
-[] 3.2 ...
-[] 3.3 ...
-[] 3.4 ...
-[] 4.1 ...
-```
-
-If the user branches directly to `4.1`, the resulting state is:
-
-```text
-[x] 3.1 ...
-[x] 3.2 ...
-[x] 3.3 ...
-[x] 3.4 ...
-[] 4.1 ...
-```
-
-This means WhatsNext has advanced past those actions because the selected branch made them inapplicable.
-
-`[x]` continues to mean that WhatsNext has advanced past an action; it does not imply that WhatsNext verified successful execution.
-
----
-
-## 10.7 Yes/no prompts
-
-Three special selectors are reserved:
+Yes/no prompts use one of three special selector forms:
 
 ```text
 Yn
@@ -982,20 +942,20 @@ yN
 yn
 ```
 
-These represent yes/no prompts.
-
-A yes/no prompt is written:
+The syntax is:
 
 ```text
-^Yn|prompt text|destination if yes|destination if no
+Yn|Prompt text|destination if yes|destination if no
 ```
 
-The same four-field structure applies to all three forms.
+The capitalization determines the default response.
 
 ### `Yn`
 
+Example:
+
 ```text
-^Yn|Is Docker already installed?|4.2|5.1
+Yn|Is Docker already installed?|4.2|4.1
 ```
 
 renders:
@@ -1006,18 +966,16 @@ Is Docker already installed? [Yes/no]
 
 `Yes` is the default.
 
-Pressing Enter selects Yes.
-
-The Yes destination is selected when the user answers Yes.
-
-The No destination is selected when the user answers No.
+Pressing Enter selects the Yes destination.
 
 ---
 
 ### `yN`
 
+Example:
+
 ```text
-^yN|Use the existing configuration?|5.1|6.1
+yN|Use the existing configuration?|5.1|5.2
 ```
 
 renders:
@@ -1028,14 +986,16 @@ Use the existing configuration? [yes/No]
 
 `No` is the default.
 
-Pressing Enter selects No.
+Pressing Enter selects the No destination.
 
 ---
 
 ### `yn`
 
+Example:
+
 ```text
-^yn|Continue anyway?|6.1|7.1
+yn|Continue anyway?|6.1|6.2
 ```
 
 renders:
@@ -1072,141 +1032,104 @@ no
 
 ---
 
-# 11. Unconditional Jumps
+# 10. Conditional and Unconditional Branching
 
-An unconditional jump uses:
+## 10.1 Unconditional branching
+
+An unconditional branch uses:
 
 ```text
 >>destination
 ```
 
-For example:
+Example:
 
 ```text
 >>3.4.1
 ```
 
-means:
+When reached, WhatsNext branches directly to the specified action step.
 
-> Continue procedure execution at action `3.4.1`.
+The `>>` construct does not contain the word `goto`.
 
-The destination must be a valid action step identifier.
+Its meaning is implicit in the destination itself.
 
-An unconditional jump may appear after an action and its associated prose to direct procedure flow to another action.
-
-For example:
-
-```text
-[] 3.4.0 Run: docker compose up -d
-
-This starts the core stack.
-
->>5.1
-```
-
-After the user acknowledges action `3.4.0`, WhatsNext processes the jump and continues at action `5.1`.
-
-If the jump moves forward, actions skipped by the jump are automatically marked `[x]`.
-
-If the destination is earlier in the procedure, the destination is made the current cursor according to the applicable runtime-state rules.
-
-Unconditional jumps provide explicit author-controlled flow without requiring every branch to be expressed as a multiple-choice selection.
+The destination may be any valid action step.
 
 ---
 
-# 12. Conditional Branching
+## 10.2 Conditional branching
 
-Conditional branching uses the `<<if ...>>` construct.
-
-The general form is:
+A conditional branch uses:
 
 ```text
 <<if condition>>true destination|false destination
 ```
 
-For example:
+Example:
 
 ```text
 <<if $$install_adguard=true>>3.1.2|4.0
 ```
 
-means:
-
-> If `$$install_adguard` equals `true`, continue at action `3.1.2`; otherwise, continue at action `4.0`.
-
-The `|` separates the true and false destinations.
-
-The `<<if ...>>` construct therefore provides both conditional and `else` behavior without requiring a separate `else` construct.
-
-A conditional branch has the form:
+If the condition evaluates as true, WhatsNext branches to:
 
 ```text
-<<if condition>>destination-if-true|destination-if-false
+3.1.2
 ```
 
-Both destinations must be valid action steps.
-
-The exact expression grammar supported within `condition` will be defined by the formal grammar and validation specification.
-
-For the current v0.1 design, equality comparisons between variable values are explicitly supported.
-
-Example:
+Otherwise, it branches to:
 
 ```text
-<<if $$install_adguard=true>>5.1|6.1
+4.0
 ```
 
-A conditional branch may appear after an action and its associated prose.
+The general form is:
+
+```text
+<<if expression>>destination if true|destination if false
+```
+
+This provides explicit true/false branching without requiring a separate `else` construct.
+
+Both destinations must identify valid action steps.
+
+---
+
+## 10.3 Procedure flow after branching
+
+Branch destinations identify the next applicable action.
+
+Actions skipped by branching are not automatically assumed to be completed merely because they lie numerically between the current action and the destination.
+
+WhatsNext follows the procedure's actual control flow.
+
+This allows an author to construct branches such as:
+
+```text
+[] 4.1 Install the core stack
+...
+[] 5.1 Install AdGuard Home
+...
+[] 6.1 Install SearXNG
+...
+```
+
+while using variables and conditional branches to include or skip optional sections.
 
 For example:
 
 ```text
-[] 4.5 Confirm the selected installation components.
-
 <<if $$install_adguard=true>>5.1|6.1
 ```
 
-After the user acknowledges the action, WhatsNext evaluates the condition and jumps to the applicable destination.
+may cause WhatsNext to enter the AdGuard section or skip directly to the next applicable section.
 
-As with other branches, forward-skipped actions are marked `[x]` because WhatsNext has advanced past them.
-
----
-
-## 12.1 Conditional branching example
-
-A procedure may use a variable to control optional sections:
-
-```text
-@@install_adguard|Install AdGuard Home?|yes
-
-[] 4.1 Install the core stack.
-
-Run: docker compose up -d
-
-<<if $$install_adguard=yes>>5.1|6.1
-
-[[ OPTIONAL ADGUARD HOME ]]
-
-[] 5.1 Install AdGuard Home.
-
-Run: docker compose up -d adguard
-
->>6.1
-
-[[ CONTINUE CONFIGURATION ]]
-
-[] 6.1 Continue with the common configuration.
-```
-
-If the user selected `yes`, WhatsNext proceeds to `5.1`, then the unconditional jump moves the procedure to `6.1`.
-
-If the user selected any value other than the condition's expected `yes` value, WhatsNext proceeds directly to `6.1`.
-
-This permits an author to create optional sections without requiring a separate general-purpose `if/else if/else` language structure.
+Conditional and unconditional branching therefore provide explicit control flow rather than relying solely on the numeric order of steps.
 
 ---
 
-# 13. Ordinary Procedure Text
+# 11. Ordinary Procedure Text
 
 A line is ordinary procedure text when its first character does not belong to a reserved namespace and it is not otherwise part of a structured construct.
 
@@ -1232,15 +1155,11 @@ The escape grammar is defined separately.
 
 ---
 
-# 14. Runtime State and Metadata
+# 12. Runtime State and Metadata
 
-The `<<...>>` namespace is reserved for WhatsNext-maintained runtime state and metadata, except for explicitly defined language constructs such as:
+The `<<` namespace is reserved for WhatsNext-maintained runtime state and metadata, except where a defined `<<...>>` control-flow construct such as `<<if...>>` applies.
 
-```text
-<<if ...>>
-```
-
-Examples of information that may eventually be represented in the runtime-state namespace include:
+Examples of information that may eventually be represented in this namespace include:
 
 - timestamps
 - persisted runtime information
@@ -1248,17 +1167,17 @@ Examples of information that may eventually be represented in the runtime-state 
 - variable persistence metadata
 - skipped-step information
 - procedure metadata
-- procedure-scoped runtime settings
+- procedure-scoped runtime preferences
 
-No arbitrary `<<...>>` runtime markers are valid merely because the namespace is reserved.
+No individual `<<...>>` runtime markers are frozen by this document beyond reserving the namespace and defining the conditional branching form.
 
-Authors must not assume that arbitrary runtime markers are legal.
+Authors must not assume that arbitrary `<<...>>` constructs are valid.
 
-The runtime-marker grammar and semantics will be defined in a subsequent specification phase.
+The remaining runtime-marker grammar and semantics will be defined in a subsequent specification phase.
 
 ---
 
-# 15. Reset Semantics
+# 13. Reset Semantics
 
 The `wn reset` command resets procedure runtime state.
 
@@ -1315,11 +1234,11 @@ Only an explicit affirmative response proceeds.
 
 ---
 
-# 16. Validation Principles
+# 14. Validation Principles
 
-Validation is distinct from executing or testing ordinary procedure commands.
+Validation is distinct from executing or testing procedure commands.
 
-WhatsNext must not attempt to determine whether an arbitrary shell command actually works.
+WhatsNext must not attempt to determine whether a shell command actually works.
 
 For example:
 
@@ -1331,11 +1250,9 @@ may be syntactically and structurally valid even if the command itself is incorr
 
 Validation may identify suspicious or potentially dangerous commands as quality concerns, but it does not execute them.
 
-The Dependencies Engine may independently inspect host-side command availability and may perform separately approved dependency-installation operations. That behavior is distinct from executing ordinary procedure actions.
+Validation will ultimately operate at three levels.
 
-Validation operates at two language-quality levels.
-
-## 16.1 Normal validation
+## 14.1 Normal validation
 
 ```text
 wn validate procedure.wn
@@ -1354,18 +1271,16 @@ Examples include:
 - invalid milestones
 - malformed important-text blocks
 - malformed choice groups
-- invalid choice destinations
-- invalid jump destinations
-- invalid conditional-branch destinations
+- invalid destinations
 - duplicate choice selectors
-- malformed yes/no prompts
+- malformed conditional branches
 - circular derived-variable dependencies
 - invalid runtime markers
 - impossible or inconsistent procedure state
 
 ---
 
-## 16.2 Strict validation / lint
+## 14.2 Strict validation / lint
 
 ```text
 wn validate --strict procedure.wn
@@ -1384,14 +1299,13 @@ Examples include:
 - potentially destructive commands without adequate warning
 - insufficient verification instructions
 - suspiciously terse actions
-- questionable branching structures
 - other authoring-quality concerns
 
 A lint finding is not necessarily a language error.
 
 ---
 
-# 17. Authoring Tools and Language Independence
+# 15. Authoring Tools and Language Independence
 
 `wn new` and `wn author` are tools for creating valid `.wn` files.
 
@@ -1424,7 +1338,7 @@ The intended architecture is:
 
 ---
 
-# 18. AI-Assisted Authoring
+# 16. AI-Assisted Authoring
 
 WhatsNext procedures are expected to be frequently created initially by AI assistants and subsequently tested, corrected, and refined by human authors.
 
@@ -1438,7 +1352,7 @@ The language therefore prioritizes:
 - easy validation
 - minimal special cases
 
-The canonical `template.wn` should demonstrate every supported construct and include clear author-facing explanations.
+The canonical `template.wn` should eventually demonstrate every supported construct and include clear author-facing explanations.
 
 The template should be designed to be understandable both by human authors and by AI assistants generating `.wn` procedures.
 
@@ -1446,7 +1360,7 @@ A well-designed template should make the intended WhatsNext idioms obvious enoug
 
 ---
 
-# 19. Current Reserved-Prefix Summary
+# 17. Current Reserved-Prefix Summary
 
 | Prefix | Construct | Runtime/User-visible? |
 |---|---|---|
@@ -1464,98 +1378,16 @@ A well-designed template should make the intended WhatsNext idioms obvious enoug
 | `[x]` | Acknowledged action | Prefix hidden; step/action displayed |
 | `^^` | Multiple-choice prompt | Prefix hidden |
 | `^` | Choice | Prefix hidden; selector rendered as `selector)` |
-| `^Yn` | Yes/no prompt, Yes default | Prompt displayed as `[Yes/no]` |
-| `^yN` | Yes/no prompt, No default | Prompt displayed as `[yes/No]` |
-| `^yn` | Yes/no prompt, no default | Prompt displayed as `[yes/no]` |
-| `>>` | Unconditional jump | Not directly user-facing |
-| `<<if ...>>` | Conditional branch | Not directly user-facing |
-| `<<` | Runtime metadata/state namespace | Runtime-defined |
+| `Yn` | Yes/no prompt with Yes default | Prompt and branching |
+| `yN` | Yes/no prompt with No default | Prompt and branching |
+| `yn` | Yes/no prompt with no default | Prompt and branching |
+| `>>` | Unconditional branch/goto | Branch to destination |
+| `<<if ...>>` | Conditional branch | True/false branch destinations |
+| `<<` | Other runtime metadata/state | Runtime-defined |
 
 ---
 
-# 20. Procedure-Flow Summary
-
-WhatsNext procedure flow may be controlled by:
-
-1. Normal sequential action progression
-2. Multiple-choice branching
-3. Yes/no branching
-4. Unconditional jumps
-5. Conditional branches
-
-The primary flow constructs are:
-
-```text
-^^ Prompt text
-^A|Choice text|destination
-^B|Choice text|destination
-```
-
-```text
-^Yn|Prompt text|yes destination|no destination
-```
-
-```text
-^yN|Prompt text|yes destination|no destination
-```
-
-```text
-^yn|Prompt text|yes destination|no destination
-```
-
-```text
->>destination
-```
-
-and:
-
-```text
-<<if condition>>true destination|false destination
-```
-
-For example:
-
-```text
-^^ Which installation should be performed?
-
-^A|Install the core stack|4.1
-^B|Install the core stack plus AdGuard Home|5.1
-^C|Install the core stack plus SearXNG|6.1
-^D|Install the complete stack|7.1
-```
-
-The author writes only the selector itself.
-
-WhatsNext displays:
-
-```text
-Which installation should be performed?
-
-A) Install the core stack
-B) Install the core stack plus AdGuard Home
-C) Install the core stack plus SearXNG
-D) Install the complete stack
-```
-
-Optional procedure sections may then use conditional and unconditional jumps to prevent unwanted sections from being executed.
-
-For example:
-
-```text
-<<if $$install_adguard=true>>5.1|6.1
-```
-
-and:
-
-```text
->>6.1
-```
-
-This provides explicit, readable procedure flow without requiring a larger general-purpose programming language.
-
----
-
-# 21. Design Status
+# 18. Design Status
 
 The following areas are considered **design-complete for the current v0.1 runtime-language phase**:
 
@@ -1570,24 +1402,20 @@ The following areas are considered **design-complete for the current v0.1 runtim
 - Variable substitution
 - Variable persistence concept
 - Generated prompt values
-- `genpass`
-- `genport`
 - Milestones
 - Actions
 - Action-associated prose
-- Required `Run:` command convention
+- Required `Run:` command-action prefix
 - Implicit cursor
 - Action acknowledgement semantics
 - Step identifiers
 - Multiple-choice branching
 - Numeric and alphabetic selectors
-- Case-insensitive alphabetic selector input
-- Duplicate-selector validation
+- Case-insensitive alphabetic selector matching
 - Yes/no prompts
 - Branch destinations
-- Unconditional jumps
-- Conditional branching with implicit else destinations
-- Skipped-action behavior
+- Unconditional branching
+- Conditional true/false branching
 - Reset levels
 - Basic validation philosophy
 
@@ -1595,13 +1423,12 @@ The following areas remain intentionally deferred to the next specification phas
 
 - Formal escape grammar
 - Complete character-level grammar
-- Complete conditional-expression grammar
-- Additional conditional operators
-- Any future boolean or bitwise expression semantics
-- Runtime `<<...>>` markers beyond explicitly defined constructs
+- Runtime `<<...>>` markers beyond defined control-flow constructs
 - Exact persisted runtime-state representation
 - Complete validation/error catalog
 - Strict/lint rule catalog
+- Exact condition-expression grammar
+- Complete procedure-flow semantics for complex and backward branches
 - `wn status`
 - `wn list`
 - `wn back`
