@@ -1,6 +1,6 @@
 # WhatsNext Language Specification
 
-**Version:** 0.1-draft  
+**Version:** 0.2-draft  
 **Status:** Design Workshop — Runtime Language Frozen Through Section 6
 
 ---
