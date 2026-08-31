@@ -15,12 +15,12 @@ The Dependencies Engine:
 2. checks whether those commands are available;
 3. reports their availability and versions where applicable;
 4. attempts to determine safe automatic installation methods;
-5. presents the exact installation commands to the user;
-6. installs dependencies the user approves for automatic installation;
-7. re-checks all dependencies;
-8. displays a final dependency report; and
-9. requires the user to confirm that the environment is ready before
-   continuing beyond the dependency milestone.
+5. automatically installs dependencies that it can confidently and safely
+   install;
+6. re-checks all dependencies;
+7. displays a final dependency report; and
+8. requires the user to review the results and confirm that the environment is
+   ready before continuing beyond the dependency milestone.
 
 The Dependencies Engine does not execute ordinary procedure actions.
 
@@ -148,8 +148,8 @@ across the entire procedure.
 
 The Dependencies Engine is not limited to the current milestone.
 
-It scans the procedure across all milestones to identify host-side command
-dependencies that will be required later.
+It scans the procedure across all milestones and applicable branches to
+identify host-side command dependencies that may be required later.
 
 For example:
 
@@ -172,6 +172,10 @@ Milestone 2.
 
 This allows dependencies to be resolved at the beginning of the procedure
 rather than being discovered halfway through it.
+
+Where a procedure contains conditional or branched execution paths, the
+Dependencies Engine should analyze all applicable `Run:` actions rather than
+attempting to predict which path the user will eventually select.
 
 ---
 
@@ -720,8 +724,8 @@ repository, or otherwise supplied by the procedure.
 # 12. Automatic Installation Inference
 
 When a host-side dependency is missing, WhatsNext attempts to determine a safe
-installation method using the configured or detected operating system and
-package manager.
+automatic installation method using the configured or detected operating
+system and package manager.
 
 The package manager may be automatically detected and stored in:
 
@@ -744,10 +748,8 @@ Automatic detection is preferred.
 The configured package manager is used by the Dependencies Engine to search
 for and, where safely possible, install missing dependencies.
 
-WhatsNext should never silently install a dependency.
-
-Before installation, it must present the exact command or commands that it
-proposes to run.
+When WhatsNext can confidently determine a safe installation method, it should
+install the dependency automatically.
 
 For example:
 
@@ -756,34 +758,36 @@ The following dependency is missing:
 
 git
 
-WhatsNext proposes:
+WhatsNext is installing:
 
 sudo apt install -y git
-
-Install this dependency? [y/N]
 ```
 
-The user must explicitly approve installation.
+The exact installation command should be recorded in the dependency results
+and made available to the user in the final report or other dependency
+diagnostics.
+
+WhatsNext must not require the user to approve each routine dependency
+installation individually.
+
+If WhatsNext cannot safely determine an installation method with sufficient
+confidence, it must not guess or invent one. The dependency remains unresolved
+and is reported to the user for manual resolution.
 
 ---
 
-# 13. User Approval
+# 13. Automatic Installation
 
-The Dependencies Engine may install dependencies that:
+The Dependencies Engine may automatically install dependencies that:
 
 1. are missing;
-2. have a confidently determined installation method;
-3. can be installed using the detected or configured host package manager;
-   and
-4. have been explicitly approved by the user.
+2. have a confidently determined installation method; and
+3. can be installed safely using the detected or configured host package
+   manager or another trusted automatic installation mechanism supported by
+   WhatsNext.
 
-WhatsNext presents the exact installation command before running it.
-
-The user has the opportunity to inspect the actual command before approving
-it.
-
-For multiple dependencies, WhatsNext may present the complete proposed
-installation plan before executing any commands.
+For multiple dependencies, WhatsNext may determine and execute a complete
+installation plan.
 
 For example:
 
@@ -794,15 +798,21 @@ Missing dependencies:
 - curl
 - jq
 
-WhatsNext proposes:
+WhatsNext is installing:
 
 sudo apt install -y git curl jq
-
-Install these dependencies? [y/N]
 ```
 
-The Dependencies Engine may also allow dependencies to be approved
-individually if that produces a clearer or safer user experience.
+The Dependencies Engine may also install dependencies individually if that
+produces a clearer, safer, or more reliable implementation.
+
+WhatsNext must automatically install everything it can confidently and safely
+install. It must not stop after merely identifying an available automatic
+installation method and wait for the user to approve each dependency.
+
+When automatic installation has been attempted for every dependency that can
+be safely resolved, WhatsNext re-checks the complete dependency set and
+presents the results to the user.
 
 ---
 
@@ -851,11 +861,19 @@ For example:
 3. Install the package.
 ```
 
-The complete command sequence must be presented to the user before execution.
+Repository configuration is a higher-risk or nonstandard installation
+operation.
 
-WhatsNext must not silently add repositories.
+WhatsNext must not blindly add a repository, install an unknown signing key,
+or execute a vendor installation script merely because doing so might resolve
+a missing dependency.
 
-The user must explicitly approve the proposed commands.
+A repository configuration sequence may be automatically executed only when
+WhatsNext has an explicitly supported, trusted, and confidently determined
+installation method for that dependency and host environment.
+
+Otherwise, WhatsNext must leave the dependency unresolved and report the
+required manual installation information to the user.
 
 A dependency installation sequence that requires repository configuration is
 still external to ordinary `.wn` procedure actions.
@@ -879,7 +897,7 @@ For example, if the procedure contains:
 [] 2.1 Run: git clone https://github.com/example/project.git
 ```
 
-and `git` is missing, WhatsNext may offer to run:
+and `git` is missing, WhatsNext may automatically run:
 
 ```text
 sudo apt install -y git
@@ -900,7 +918,7 @@ procedure action.
 
 # 17. Re-checking Dependencies
 
-After the Dependencies Engine completes all approved automatic installations,
+After the Dependencies Engine completes all automatic installation attempts,
 it re-runs the dependency checks.
 
 The engine should then display a final dependency report.
@@ -915,23 +933,43 @@ UNRESOLVED
 MISSING — MANUAL INSTALLATION REQUIRED
 ```
 
+Where a dependency was installed by WhatsNext, the final re-check should
+confirm whether the dependency is now available.
+
+For example:
+
+```text
+git — INSTALLED BY WHATSNEXT — AVAILABLE
+curl — INSTALLED BY WHATSNEXT — AVAILABLE
+docker — UNRESOLVED — MANUAL INSTALLATION REQUIRED
+```
+
 The exact presentation may evolve, but the user must be able to clearly
-distinguish between dependencies that are available and those that remain
-unresolved.
+distinguish between dependencies that:
+
+- were already available;
+- were installed successfully by WhatsNext;
+- were automatically installed but remain unavailable or otherwise failed
+  verification; and
+- remain unresolved and require manual attention.
+
+The final report should also provide sufficient information for the user to
+understand what WhatsNext attempted to install and what remains unresolved.
 
 ---
 
 # 18. Final Dependency Confirmation
 
 After all automatic installation attempts and the final dependency re-check,
-WhatsNext displays the dependency results to the user.
+WhatsNext displays the complete dependency results to the user.
 
-The user is then asked to confirm that the environment is ready.
+The user is then asked to review the results and confirm that the environment
+is ready.
 
 Conceptually:
 
 ```text
-Review the report above.
+Review the dependency report above.
 
 Are all dependencies met? [y/n]
 ```
@@ -946,7 +984,7 @@ dependencies.
 For example:
 
 ```text
-To install unmet dependencies, refer to the installation procedures below:
+The following dependencies remain unresolved:
 
 abc:
 https://repo.example.com/abc/install
@@ -957,21 +995,23 @@ apt install -y 123
 xyz:
 https://repo.xyz.org/install_xyz
 
-After installing the applicable unmet dependencies, restart this procedure with:
+After manually resolving the applicable dependencies, restart this procedure
+with:
 
 wn procedure_name.wn
 ```
 
 WhatsNext then exits.
 
-The exact presentation may use WhatsNext's branching and prompt mechanisms,
-but the semantic rule is:
+The exact presentation may evolve, but the semantic rule is:
 
-- **Yes:** continue to the first action in Milestone 2.
-- **No:** display remaining dependency resolution information and exit.
+- **Yes:** the user confirms that the environment is ready, and the procedure
+  continues to the first action in Milestone 2.
+- **No:** WhatsNext displays remaining dependency resolution information and
+  exits.
 
 The procedure does not advance beyond the dependency milestone until the user
-confirms that the environment is ready.
+has reviewed the final results and confirmed that the environment is ready.
 
 ---
 
@@ -994,12 +1034,14 @@ The milestone's purpose is fulfilled when:
 1. the procedure has been analyzed;
 2. dependencies have been checked;
 3. available versions have been reported where applicable;
-4. automatic installation opportunities have been identified;
-5. the user has approved and WhatsNext has attempted selected automatic
-   installations;
+4. safe automatic installation opportunities have been identified;
+5. WhatsNext has attempted to automatically install every dependency that it
+   can confidently and safely resolve;
 6. dependencies have been re-checked;
-7. unresolved dependencies have been reported; and
-8. the user has confirmed that the environment is ready.
+7. unresolved dependencies and failed installation attempts have been
+   reported; and
+8. the user has reviewed the results and confirmed that the environment is
+   ready.
 
 At that point, WhatsNext begins the first action in Milestone 2.
 
@@ -1025,7 +1067,7 @@ without first writing:
 ```
 
 WhatsNext is responsible for identifying that `git` is required and, where
-possible, offering to resolve the missing dependency.
+possible, automatically resolving the missing dependency.
 
 Authors remain responsible for procedure-specific prerequisites that cannot be
 reliably inferred from host-side command usage.
@@ -1201,19 +1243,32 @@ host-side dependency analysis.
 The Dependencies Engine must prefer an unresolved result over an unsafe
 assumption.
 
-WhatsNext should not:
+WhatsNext should:
 
-- silently install dependencies;
-- silently add repositories;
+- automatically install dependencies when a safe installation method can be
+  confidently determined;
+- re-check dependencies after automatic installation attempts;
+- report exactly what was available, installed, failed, or remained unresolved;
+- distinguish host dependencies from dependencies in remote or nested
+  environments; and
+- stop for user review after it has completed all automatic installation
+  attempts.
+
+WhatsNext must not:
+
 - invent installation commands;
 - guess package names without sufficient confidence;
+- blindly add repositories;
+- blindly install repository signing keys;
+- execute unverified vendor installation scripts;
 - treat remote dependencies as host dependencies;
 - execute ordinary procedure actions; or
 - claim that a dependency requirement is satisfied when it cannot be
   determined reliably.
 
-The engine should provide useful automation where confidence is high while
-remaining transparent about uncertainty.
+The engine should provide as much useful automation as possible where
+confidence is high while remaining conservative and transparent about
+uncertainty.
 
 ---
 
@@ -1238,15 +1293,24 @@ Before ordinary procedure actions begin, WhatsNext:
 6. checks local and absolute paths before reporting them missing;
 7. distinguishes host commands from local scripts and nested environments;
 8. detects missing dependencies;
-9. attempts to determine safe installation methods;
-10. presents exact installation commands to the user;
-11. installs approved dependencies;
-12. re-checks the environment;
-13. displays a final dependency report; and
-14. requires the user to confirm that the environment is ready.
+9. attempts to determine safe automatic installation methods;
+10. automatically installs every dependency it can confidently and safely
+    resolve;
+11. re-checks the environment;
+12. displays a final dependency report identifying available, installed,
+    failed, and unresolved dependencies; and
+13. requires the user to review the final results and confirm that the
+    environment is ready.
 
 Only after that confirmation does the procedure continue to Milestone 2.
 
 The Dependencies Engine is intended to make WhatsNext procedures easier to
 author, easier to run, and more likely to succeed without forcing procedure
 authors to repeatedly include routine dependency-installation steps.
+
+Its fundamental rule is:
+
+> **Install everything that can be confidently and safely installed
+> automatically. When all automatic installation attempts are complete,
+> re-check the environment, show the user the results, and let the user review
+> the remaining situation before continuing.**
